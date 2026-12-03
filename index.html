@@ -55,6 +55,13 @@
 .app-thumb img,.resource-image img{object-fit:contain;max-width:100%;max-height:100%;}
 .app-thumb:hover img{transform:none;}
 @media(max-width:680px){.resource-image{max-height:none;}.resource-image img{height:100%;object-fit:contain;}}
+
+/* Unlimited photo galleries: a single scrollable thumbnail rail. */
+.thumb-strip{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;padding-bottom:5px;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.thumb-strip button{flex:0 0 clamp(60px,18%,92px);width:auto;min-width:0}
+.local-photo-tools{border:1px solid #d5d5d5;padding:12px 15px;margin:0 0 24px;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;font-size:12px;color:#555;line-height:1.6}
+.local-photo-tools[hidden]{display:none}.local-photo-tools button{border:1px solid #222;background:white;color:#111;padding:7px 12px;font-size:12px;font-weight:650}.local-photo-tools button:hover{background:#eee}
+
 </style>
 </head>
 <body>
@@ -79,6 +86,7 @@
   <section id="panel-activities" role="tabpanel" aria-labelledby="tab-activities">
     <div class="section-head"><div><p class="section-kicker">PRACTICE &amp; SHARING</p><h2>수업 실천 사례</h2><p>학년별 수업과 디지털 융합 체험 활동을 살펴보세요.</p></div><span class="result-count" id="count" aria-live="polite">전체 12개 사례</span></div>
     <div id="filters" class="filters" aria-label="학년별 사례 필터"></div>
+    <div id="local-photo-tools" class="local-photo-tools" hidden><button id="choose-photo-folder" type="button">로컬 사진 폴더 선택</button><input id="local-photo-input" type="file" webkitdirectory multiple hidden><span id="local-photo-status" role="status">로컬 미리보기: images 폴더를 선택하면 실제 사진을 모두 표시합니다. 사진은 외부로 전송되지 않습니다.</span></div>
     <div id="activity-grid" class="activity-grid"></div>
     <noscript>이 페이지의 활동 갤러리 및 탭을 이용하려면 브라우저의 JavaScript를 활성화해 주세요.</noscript>
   </section>
@@ -92,6 +100,7 @@
 <footer class="site-footer"><div class="shell footer-inner"><div><strong>금모래초등학교</strong><p>2026학년도 AI·디지털 역량 성장학교 운영 성과 공유 | 과학정보부</p><p class="footer-notice"><b>교내 공유용</b> · 본 페이지의 사진 및 교육 활동 자료는 저작권과 초상권 보호를 위해 무단 복제, 외부 배포 및 공유(접속 링크·캡처 포함)를 금합니다. 서비스 로고 및 소개 이미지의 권리는 각 권리자에게 있습니다.</p></div><span>GEUMMORAE · 2026</span></div></footer>
 <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-top"><span>수업 실천 사례</span><button class="close-btn" type="button" aria-label="상세보기 닫기" data-close="detail-dialog">×</button></div><div id="detail-content" class="detail-content"></div></dialog>
 <dialog id="photo-dialog" aria-label="활동 사진 확대"><div class="photo-top"><span id="photo-title"></span><button class="close-btn" type="button" aria-label="사진 확대 닫기" data-close="photo-dialog">×</button></div><div class="photo-stage"><button id="photo-prev" class="photo-nav prev" aria-label="이전 사진">‹</button><img id="full-photo" alt="활동 사진"><button id="photo-next" class="photo-nav next" aria-label="다음 사진">›</button></div><p class="photo-index" id="photo-index"></p></dialog>
+<script id="activity-photo-manifest" type="application/json">null</script>
 <script>
 const activities = [
   {
@@ -560,7 +569,11 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const photoIcon = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="4"/><circle cx="17" cy="19" r="3"/><path d="m8 33 10-10 7 7 6-8 10 11"/></svg>';
 const labelGrade = a => a.grade === 'festival' ? '융합 체험' : `${a.grade}학년`;
 const teacher = a => a.teacher.endsWith('전체') ? a.teacher : `${a.teacher} 교사`;
-const photoCache = new Map();
+const deployedPhotoManifest = JSON.parse(document.getElementById('activity-photo-manifest').textContent);
+let localPhotoManifest = null;
+let localPhotoUrls = [];
+const photoNameSorter = new Intl.Collator('ko', {numeric:true,sensitivity:'base'});
+const photoExt = /\.(?:jpe?g|png|webp|gif|avif|bmp)$/i;
 const filterList = [['all','전체'],['1','1학년'],['3','3학년'],['4','4학년'],['5','5학년'],['6','6학년'],['festival','융합 과학 축제']];
 let selectedFilter = 'all', currentTab = 'activities', detailId = null, lightbox = null;
 const tabBtns = [...document.querySelectorAll('[role=tab]')];
@@ -581,11 +594,57 @@ function galleryMarkup(id,detail=false){return `<div class="gallery" data-galler
 function card(a){return `<article class="activity-card" id="activity-${a.id}">${galleryMarkup(a.id)}<div class="card-body"><div class="card-category"><span class="case-number">CASE ${a.id}</span><span class="grade-label">${esc(labelGrade(a))}</span>${esc(a.subject.split(' · ')[0])}</div><h3>${esc(a.title)}</h3><div class="card-meta"><span>${esc(a.date)}</span><span>${esc(a.target)}</span></div><p class="card-summary">${esc(a.summary)}</p><div class="tags">${tagsMarkup(a)}</div>${a.url||a.reference?`<div class="activity-links">${a.url?`<a class="activity-direct" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">스마트 올림픽 바로가기 ↗</a>`:''}${a.reference?`<a class="activity-direct" href="${esc(a.reference)}" target="_blank" rel="noopener noreferrer">관련 블로그 글 ↗</a>`:''}</div>`:''}<div class="card-foot"><span class="teacher">${esc(teacher(a))}</span><button class="detail-btn" type="button" data-open="${a.id}">활동 상세 보기 ${arrow}</button></div></div></article>`;}
 let observer = null;
 function renderActivities(){if(observer)observer.disconnect(); const list=activities.filter(a=>selectedFilter==='all'||a.grade===selectedFilter);$('#count').textContent=`${selectedFilter==='all'?'전체 ':''}${list.length}개 사례`;$('#activity-grid').innerHTML=list.map(card).join('');const els=[...$('#activity-grid').querySelectorAll('[data-gallery]')];if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){observer.unobserve(entry.target);setupGallery(entry.target);}}),{rootMargin:'250px'});els.forEach(el=>observer.observe(el));}else els.forEach(setupGallery);}
-function imageExists(src){return new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img.naturalWidth>0?src:null);img.onerror=()=>resolve(null);img.src=src;});}
-async function findPhoto(id,n){for(const ext of ['jpg','jpeg','png','webp','JPG','JPEG','PNG','WEBP']){const found=await imageExists(`images/activity${id}/${n}.${ext}`);if(found)return found;}return null;}
-function photosFor(id){if(!photoCache.has(id))photoCache.set(id,Promise.all(Array.from({length:5},(_,i)=>findPhoto(id,i+1))).then(arr=>arr.filter(Boolean)));return photoCache.get(id);}
+function photosFor(id){
+ const manifest=localPhotoManifest ?? deployedPhotoManifest;
+ return Promise.resolve(Array.isArray(manifest?.[id]) ? manifest[id] : []);
+}
+function setupLocalPhotos(){
+ // A browser opening file:// cannot enumerate folders without explicit selection.
+ if(location.protocol!=='file:' && deployedPhotoManifest!==null)return;
+ const tools=$('#local-photo-tools'), input=$('#local-photo-input');
+ tools.hidden=false;
+ $('#choose-photo-folder').addEventListener('click',()=>input.click());
+ input.addEventListener('change',()=>{
+  const lists={}; const urls=[];
+  for(const f of input.files){
+   const parts=f.webkitRelativePath.split('/');
+   const folder=parts.at(-2)||'';
+   const match=/^activity(0[1-9]|1[0-2])$/.exec(folder);
+   if(!match||!photoExt.test(f.name)||f.name.startsWith('.'))continue;
+   const url=URL.createObjectURL(f);urls.push(url);
+   (lists[match[1]]??=[]).push({name:f.name,url});
+  }
+  if(!urls.length){$('#local-photo-status').textContent='사진이 없습니다. activity01~activity12 폴더가 들어 있는 images 폴더를 선택해 주세요.';input.value='';return;}
+  for(const u of localPhotoUrls)URL.revokeObjectURL(u);
+  localPhotoUrls=urls;
+  localPhotoManifest=Object.fromEntries(Object.entries(lists).map(([id,list])=>[id,list.sort((a,b)=>photoNameSorter.compare(a.name,b.name)||a.name.localeCompare(b.name)).map(x=>x.url)]));
+  $('#local-photo-status').textContent=`${urls.length}장 · ${Object.keys(lists).length}개 활동의 로컬 사진을 불러왔습니다. 외부 전송 없음.`;
+  renderActivities();input.value='';
+ });
+}
 function setupGallery(el){const id=el.dataset.gallery; if(el.dataset.bound)return;el.dataset.bound='true'; const model={id,el,photos:[],index:0}; el.querySelector('.gallery-main').addEventListener('click',()=>openPhoto(id,model.photos,model.index));el.querySelector('.gallery-prev').addEventListener('click',()=>setGallery(model,model.index-1));el.querySelector('.gallery-next').addEventListener('click',()=>setGallery(model,model.index+1));photosFor(id).then(photos=>{if(!el.isConnected)return;model.photos=photos;if(photos.length)setGallery(model,0);});}
-function setGallery(model,index){const {el,photos,id}=model;if(!photos.length)return;model.index=(index+photos.length)%photos.length;const a=activities.find(x=>x.id===id);const main=el.querySelector('.gallery-main');main.disabled=false;main.innerHTML=`<img src="${esc(photos[model.index])}" alt="${esc(a.title)} 활동 사진 ${model.index+1}">`;el.querySelector('.gallery-zoom').hidden=false;el.querySelector('.gallery-controls').hidden=photos.length<2;el.querySelector('.gallery-count').textContent=`${model.index+1} / ${photos.length}`;const strip=el.nextElementSibling;if(strip?.classList.contains('thumb-strip')){strip.hidden=false;strip.innerHTML=photos.map((src,i)=>`<button type="button" class="${i===model.index?'selected':''}" aria-pressed="${i===model.index}" aria-label="사진 ${i+1} 보기" data-photo="${i}"><img src="${esc(src)}" alt=""></button>`).join('');strip.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setGallery(model,Number(b.dataset.photo))));}}
+function setGallery(model,index){
+ const {el,photos,id}=model;if(!photos.length)return;
+ model.index=(index+photos.length)%photos.length;
+ const a=activities.find(x=>x.id===id), main=el.querySelector('.gallery-main');
+ main.disabled=false;
+ main.innerHTML=`<img src="${esc(photos[model.index])}" alt="${esc(a.title)} 활동 사진 ${model.index+1}" decoding="async">`;
+ el.querySelector('.gallery-zoom').hidden=false;
+ el.querySelector('.gallery-controls').hidden=photos.length<2;
+ el.querySelector('.gallery-count').textContent=`${model.index+1} / ${photos.length}`;
+ const strip=el.nextElementSibling;
+ if(strip?.classList.contains('thumb-strip')){
+  strip.hidden=false;
+  if(!strip.dataset.bound){
+   strip.dataset.bound='true';
+   strip.innerHTML=photos.map((src,i)=>`<button type="button" aria-pressed="false" aria-label="사진 ${i+1} 보기" data-photo="${i}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></button>`).join('');
+   strip.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(b)setGallery(model,Number(b.dataset.photo));});
+  }
+  const old=strip.querySelector('.selected');if(old){old.classList.remove('selected');old.setAttribute('aria-pressed','false');}
+  const selected=strip.children[model.index];
+  if(selected){selected.classList.add('selected');selected.setAttribute('aria-pressed','true');const left=selected.offsetLeft-strip.firstElementChild.offsetLeft;if(left<strip.scrollLeft||left+selected.offsetWidth>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,left-(strip.clientWidth-selected.offsetWidth)/2);}
+ }
+}
 function updateBodyLock(){document.body.classList.toggle('body-locked',!!document.querySelector('dialog[open]'));}
 function showDialog(el){if(!el.open)el.showModal();updateBodyLock();}
 function openDetail(id){const a=activities.find(a=>a.id===id);if(!a)return;detailId=id;const d=$('#detail-dialog');$('#detail-content').innerHTML=`<span class="grade-label">${esc(labelGrade(a))}</span><h2 id="detail-title">${esc(a.title)}</h2><div class="detail-meta"><span>${esc(a.subject)}</span><span>${esc(a.date)}</span><span>${esc(a.target)}</span>${a.place?`<span>${esc(a.place)}</span>`:''}<span>${esc(teacher(a))}</span></div><div class="detail-layout"><div class="detail-media">${galleryMarkup(id,true)}</div><div class="detail-text"><p class="detail-summary">${esc(a.summary)}</p><section class="detail-section"><h3>주요 활동 내용</h3><ol>${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></section><section class="detail-section"><h3>교육적 의미 및 성과</h3><p>${esc(a.impact)}</p></section>${a.next?`<div class="detail-next"><strong>추후 활동</strong> · ${esc(a.next)}</div>`:''}<section class="detail-section"><h3>활용 교육 도구</h3>${a.url||a.reference?`<div class="detail-links">${a.url?`<a class="primary-link" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">스마트 올림픽 실행 ↗</a>`:''}${a.reference?`<a class="reference-link" href="${esc(a.reference)}" target="_blank" rel="noopener noreferrer">관련 블로그 글 ↗</a>`:''}</div>`:''}<div class="detail-tools">${tagsMarkup(a)}</div></section></div></div>`;setupGallery($('#detail-content [data-gallery]'));showDialog(d);d.scrollTop=0;}
@@ -618,7 +677,7 @@ function caseLinks(app){const list=(app.activity||[]).map(id=>activities.find(a=
 function appCard(app){return `<article class="app-card" id="app-${app.id}"><div class="app-visual"><a class="app-thumb" data-layout="${esc(thumbnailAssets[app.id].layout)}" href="${esc(app.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(app.name)} 사이트 바로가기">${thumbnailMarkup(app.id,app.name)}</a>${imageCredit(app.id)}</div><div class="app-info"><div class="app-en">${esc(app.en)}</div><h4>${esc(app.name)}</h4><p class="app-desc">${esc(app.desc)}</p><p class="app-use"><b>활용 예시</b>${esc(app.uses)}</p><div class="app-links"><a href="${esc(app.url)}" target="_blank" rel="noopener noreferrer">사이트 바로가기 ↗</a>${app.extra?`<a href="${esc(app.extra)}" target="_blank" rel="noopener noreferrer">${esc(app.extraLabel)} ↗</a>`:''}</div>${caseLinks(app)}</div></article>`;}
 function renderApps(){$('#app-groups').innerHTML=groups.map(([name,description,id],i)=>`<section class="app-group"><div class="group-heading"><span class="group-num">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(name)}</h3><p>${esc(description)}</p></div></div><div class="app-grid">${apps.filter(a=>a.group===id).map(appCard).join('')}</div></section>`).join('');}
 $('#app-groups').addEventListener('click',e=>{const b=e.target.closest('[data-case]');if(b)openDetail(b.dataset.case);});
-renderFilters();renderActivities();renderApps();
+renderFilters();renderActivities();renderApps();setupLocalPhotos();
 document.getElementById("edubeige-thumb").innerHTML=thumbnailMarkup("edubeige","에듀베이지");
 loadBrandImages();
 
