@@ -62,6 +62,19 @@
 .local-photo-tools{border:1px solid #d5d5d5;padding:12px 15px;margin:0 0 24px;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;font-size:12px;color:#555;line-height:1.6}
 .local-photo-tools[hidden]{display:none}.local-photo-tools button{border:1px solid #222;background:white;color:#111;padding:7px 12px;font-size:12px;font-weight:650}.local-photo-tools button:hover{background:#eee}
 
+
+/* Activity details: a clear, generously sized, translucent gray click target. */
+.activity-card .card-foot .detail-btn{
+  min-height:44px;min-width:146px;padding:10px 15px;
+  justify-content:space-between;gap:12px;flex-shrink:0;
+  background:rgba(0,0,0,.065);border:1px solid rgba(0,0,0,.12);
+  border-radius:5px;color:#171717;text-decoration:none;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+.activity-card .card-foot .detail-btn:hover{background:rgba(0,0,0,.13);border-color:rgba(0,0,0,.25);text-decoration:none}
+.activity-card .card-foot .detail-btn:active{background:rgba(0,0,0,.19)}
+.activity-card .card-foot .detail-btn:focus-visible{outline:2px solid #171717;outline-offset:3px}
+
 </style>
 </head>
 <body>
