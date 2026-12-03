@@ -75,6 +75,114 @@
 .activity-card .card-foot .detail-btn:active{background:rgba(0,0,0,.19)}
 .activity-card .card-foot .detail-btn:focus-visible{outline:2px solid #171717;outline-offset:3px}
 
+
+/* 2026 showcase – monochrome editorial UI / improved interactive hierarchy */
+:root{--ui-ink:#171717;--ui-gray:#f3f3f3;--ui-line:#dedede;--ui-radius:8px;--ui-shadow:0 3px 12px rgba(0,0,0,.035)}
+button:focus-visible,a:focus-visible{outline:2px solid #151515;outline-offset:3px}
+/* A substantial two-option navigation, kept visible on scroll. */
+.tab-bar{background:rgba(255,255,255,.98);border-top:1px solid #e4e4e4;border-bottom:1px solid #d9d9d9;box-shadow:0 4px 16px rgba(0,0,0,.045)}
+.tab-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-block:9px}
+.tab{position:relative;justify-content:flex-start;min-width:0;min-height:58px;gap:12px;padding:10px 18px;background:#f5f5f5;border:1px solid #dedede;border-radius:6px;color:#3c3c3c;font-size:15px;font-weight:650;text-align:left;white-space:normal;line-height:1.45;transition:background .18s,border-color .18s,color .18s,box-shadow .18s}
+.tab .tab-num{display:grid;place-items:center;width:29px;height:29px;flex:none;border:1px solid #c9c9c9;border-radius:4px;color:#555;background:#fff;font-size:11px;letter-spacing:.05em}
+.tab.active{background:#171717;border-color:#171717;color:#fff;font-weight:750;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+.tab.active .tab-num{color:#fff;background:#333;border-color:#5b5b5b}
+.tab.active::after{position:static;margin-left:auto;width:8px;height:8px;border-radius:50%;background:#fff;flex:none;content:""}
+.tab:not(.active)::after{position:static;margin-left:auto;width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);content:"";background:none;flex:none}
+.tab:not(.active):hover{background:#e8e8e8;border-color:#aaa;color:#111}
+.tab:active{box-shadow:none}
+/* Filters and section counters. */
+.section-kicker{color:#555;font-weight:700}
+.result-count{background:#f2f2f2;border:1px solid #e2e2e2;border-radius:4px;padding:6px 10px;color:#393939;font-weight:650}
+.filters{gap:7px;padding:0 0 21px;margin-bottom:25px;border-bottom:1px solid #e6e6e6}
+.filter{border:1px solid #d7d7d7;border-radius:5px;background:#fff;min-height:42px;padding:8px 16px;color:#444;font-size:13px;transition:background .15s,border-color .15s,color .15s}
+.filter.active{background:#222;border-color:#222;color:#fff;font-weight:750}
+.filter:not(.active):hover{background:#f1f1f1;border-color:#969696;color:#111}
+/* Activity cards: thin borders, restrained depth, clearer action area. */
+.activity-grid{column-gap:28px;row-gap:30px}
+.activity-card{border:1px solid #d9d9d9;border-radius:var(--ui-radius);padding:12px;background:#fff;box-shadow:var(--ui-shadow);scroll-margin-top:100px;transition:border-color .18s,box-shadow .18s}
+.activity-card .gallery{border-radius:4px;background:#f1f1f1;border:1px solid #e8e8e8}
+.activity-card .card-body{padding:19px 7px 3px}
+.card-category{gap:8px;margin-bottom:12px}
+.case-number{display:inline-flex;align-items:center;border:1px solid #d8d8d8;border-radius:3px;background:#fff;padding:4px 6px;color:#555}
+.grade-label{background:#232323;color:#fff;border-radius:3px;padding:4px 8px}
+.card-body h3{margin-bottom:9px}
+.card-meta{color:#666}
+.card-foot{margin:19px -7px -3px;padding:13px 7px 0;border-top:1px solid #e1e1e1}
+.activity-card .card-foot .detail-btn{min-height:46px;min-width:158px;justify-content:space-between;gap:15px;padding:10px 13px;background:rgba(0,0,0,.075);border:1px solid #d1d1d1;border-radius:5px;color:#171717;font-size:13px;font-weight:750;transition:background .16s,color .16s,border-color .16s,box-shadow .16s}
+.activity-card .card-foot .detail-btn svg{width:17px;height:17px;flex:none;transition:transform .16s}
+.activity-card .card-foot .detail-btn:hover,.activity-card .card-foot .detail-btn:focus-visible{background:#222;border-color:#222;color:#fff;text-decoration:none}
+.activity-card .card-foot .detail-btn:hover svg{transform:translateX(2px)}
+.activity-card .card-foot .detail-btn:active{background:#444;border-color:#444;color:#fff}
+/* Static topic labels and actionable tool links must look different. */
+.tags,.detail-tools{gap:6px}
+.tag{border:1px solid transparent;border-radius:4px;background:#f2f2f2;color:#666;padding:5px 9px;line-height:1.5}
+.linked-tag,.detail-tools button.tag{background:#fff;border:1px solid #c8c8c8;color:#242424;font-weight:700;min-height:32px;padding:5px 10px;transition:background .15s,border-color .15s,color .15s}
+.linked-tag:hover,.detail-tools button.tag:hover{background:#222;border-color:#222;color:white;text-decoration:none}
+/* Website and reference links. */
+.activity-links{gap:7px;margin-top:12px}
+.activity-direct,.detail-links .reference-link,.resource-links .text-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:37px;padding:7px 10px;border:1px solid #ccc;border-radius:4px;background:#fff;color:#222;font-size:12px;font-weight:700;line-height:1.5;margin-top:0;text-decoration:none;transition:background .15s,border-color .15s,color .15s;white-space:normal}
+.activity-direct:hover,.detail-links .reference-link:hover,.resource-links .text-link:hover{background:#eee;border-color:#888;color:#111;text-decoration:none}
+.activity-links .activity-direct:first-child{background:#222;border-color:#222;color:white}
+.activity-links .activity-direct:first-child:hover{background:#444;border-color:#444}
+/* App tiles remain monochrome around the supplied full-color thumbnails. */
+.app-group{border-top:1px solid #bdbdbd;margin-bottom:36px}
+.group-heading{gap:12px}
+.group-num{display:grid;place-items:center;width:46px;height:46px;border:1px solid #252525;border-radius:5px;background:#222;color:#fff;font-size:23px;letter-spacing:-.02em;flex:none}
+.app-grid{gap:20px}
+.app-card{border:1px solid #d9d9d9;border-radius:var(--ui-radius);padding:11px;background:#fff;box-shadow:var(--ui-shadow);scroll-margin-top:100px;transition:border-color .18s,box-shadow .18s}
+.app-thumb{border:1px solid #e3e3e3;border-radius:4px}
+.app-thumb:after,.resource-image:after{position:absolute;right:8px;bottom:8px;content:"↗";display:grid;place-items:center;width:28px;height:28px;border-radius:4px;background:#171717e8;color:#fff;font:600 17px/1 Arial,sans-serif;transition:background .15s,transform .15s}
+.app-thumb:hover:after,.resource-image:hover:after{background:#111;transform:translate(1px,-1px)}
+.app-thumb:hover,.resource-image:hover{border-color:#666}
+.app-info{padding:13px 4px 4px}
+.app-links{display:flex;align-items:stretch;gap:7px;padding-top:12px}
+.app-links a{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 11px;border:1px solid #ccc;border-radius:4px;background:white;color:#222;font-weight:700;text-decoration:none;transition:background .15s,border-color .15s,color .15s;white-space:normal}
+.app-links a:first-child{background:#222;border-color:#222;color:#fff}
+.app-links a:hover{background:#eee;border-color:#999;color:#111;text-decoration:none}
+.app-links a:first-child:hover{background:#444;border-color:#444;color:white}
+.case-links{margin-top:15px;padding:11px 10px 7px;background:#f4f4f4;border:1px solid #e4e4e4;border-radius:5px}
+.case-links p{font-size:12px;font-weight:750;color:#333;margin-bottom:6px}
+.case-links p span{font-weight:550;color:#666}
+.case-links .app-case{display:flex;align-items:center;min-height:35px;margin:2px 0;padding:7px 8px;border:1px solid transparent;border-radius:4px;font-weight:600;line-height:1.5;text-align:left;transition:background .15s,border-color .15s}
+.case-links .app-case:hover{background:white;border-color:#ccc;text-decoration:none}
+.case-links .app-case span:last-child{font-size:16px;color:#222}
+.primary-link{min-height:44px;border:1px solid #222;border-radius:4px;transition:background .15s,border-color .15s}
+.primary-link:hover{background:#444;border-color:#444}
+.resource-banner{border:1px solid #d9d9d9;border-radius:var(--ui-radius);background:#f4f4f4}
+.resource-image{border-radius:4px}
+.resource-links{gap:8px}
+/* Photos and modal controls. */
+.gallery-controls button{width:42px;height:42px;border-radius:5px;background:rgba(0,0,0,.8);font-size:26px}
+.gallery-count,.gallery-zoom{border-radius:4px;background:rgba(0,0,0,.78);padding:6px 9px}
+.gallery-zoom{font-weight:650}
+.gallery-main:not(:disabled){cursor:zoom-in}
+#detail-dialog{border-radius:10px;border-color:#bbb;box-shadow:0 20px 70px #0003}
+#photo-dialog{border-radius:8px}
+.dialog-top{font-weight:750}
+.close-btn{width:42px;height:42px;border-radius:5px;background:#f3f3f3;border-color:#c8c8c8}
+.close-btn:hover{background:#222;color:#fff;border-color:#222}
+.photo-top .close-btn:hover{background:#444;color:#fff}
+.photo-nav{border-radius:4px;min-width:36px}
+.thumb-strip{gap:7px;padding:3px 2px 8px;scrollbar-color:#999 #eee}
+.thumb-strip button{border-radius:4px;border:2px solid #d6d6d6}
+.thumb-strip button:hover{border-color:#777}
+.thumb-strip button.selected{border-color:#111;box-shadow:0 0 0 1px #111}
+.local-photo-tools{border-radius:5px;background:#f6f6f6}
+.local-photo-tools button{border-radius:4px;min-height:40px;background:#222;color:#fff}
+.local-photo-tools button:hover{background:#444}
+@media(hover:hover) and (pointer:fine){
+ .activity-card:hover,.activity-card:focus-within,.app-card:hover,.app-card:focus-within{border-color:#aaa;box-shadow:0 7px 24px rgba(0,0,0,.07)}
+}
+@media(max-width:1050px){.activity-grid{column-gap:20px;row-gap:24px}.app-grid{gap:16px}}
+@media(max-width:680px){
+ .tab-list{gap:6px;padding-block:7px}.tab{min-height:55px;padding:9px 8px;gap:7px;font-size:12px;line-height:1.45}.tab .tab-num{width:23px;height:23px;font-size:10px}.tab.active::after{width:6px;height:6px}.tab:not(.active)::after{width:5px;height:5px}
+ .result-count{margin-top:4px;padding:4px 7px;font-size:10px}.section-head{gap:8px}.filters{gap:5px;padding-bottom:15px;margin-bottom:19px}.filter{font-size:11px;min-height:39px;padding:7px 10px}
+ .activity-grid{gap:20px}.activity-card{padding:9px;scroll-margin-top:85px}.activity-card .card-body{padding:15px 5px 2px}.card-foot{margin:15px -5px -2px;padding:11px 5px 0}.activity-card .card-foot .detail-btn{min-width:142px;min-height:46px;font-size:12px}
+ .group-num{width:35px;height:35px;font-size:18px}.app-grid{gap:14px}.app-card{padding:9px;gap:11px}.app-info{padding:0}.app-links{gap:6px}.app-links a{font-size:11px;min-height:40px;padding:7px 8px}.case-links{padding:9px 6px 5px}.case-links p{font-size:11px}.case-links .app-case{padding:6px;min-height:39px;font-size:11px}.app-thumb:after,.resource-image:after{width:22px;height:22px;font-size:13px;bottom:5px;right:5px}
+ .gallery-controls button{width:42px;height:42px}.detail-tools button.tag,.linked-tag{min-height:36px}.photo-stage{padding-inline:38px}.photo-nav{min-width:34px;height:44px}
+}
+@media(max-width:365px){.tab{gap:5px;padding-inline:6px}.tab.active::after,.tab:not(.active)::after{display:none}.card-foot .teacher{font-size:11px}.activity-card .card-foot .detail-btn{min-width:130px}.app-card{flex-direction:column;gap:10px}.app-visual{width:100%}.app-visual .app-thumb{aspect-ratio:400/220}.app-info{width:100%}}
+
 </style>
 </head>
 <body>
@@ -399,8 +507,6 @@ const apps = [
     "desc": "글, 그림, 사진, 음성 등을 결합해 디지털 책을 제작하고 학급 내에서 작품을 공유하는 창작 도구입니다.",
     "uses": "시·이야기 전자책, 학급 문집, 프로젝트 결과물",
     "url": "https://bookcreator.com/",
-    "extra": "https://app.bookcreator.com/teacher",
-    "extraLabel": "교사용 시작",
     "activity": [
       "11"
     ],
@@ -434,8 +540,6 @@ const apps = [
     "desc": "교과 문제를 게임 형태로 구성해 학생이 즐겁게 참여하고 반복 학습을 할 수 있는 퀴즈 플랫폼입니다.",
     "uses": "단원 복습, 개념 확인, 디지털 시민성 퀴즈",
     "url": "https://www.gimkit.com/",
-    "extra": "https://www.gimkit.com/join",
-    "extraLabel": "학생 참여",
     "activity": [
       "10"
     ],
@@ -473,9 +577,7 @@ const apps = [
     ],
     "color": "#147d99",
     "bg": "#e0f4f8",
-    "shape": "code",
-    "extra": "https://hamster.school/ko/tutorial/entry",
-    "extraLabel": "햄스터 로봇 엔트리 교육자료"
+    "shape": "code"
   },
   {
     "id": "classify",
@@ -485,8 +587,6 @@ const apps = [
     "desc": "학생의 특성, 강점, 관계 등을 이해하기 위한 검사와 학급관리 도구를 제공합니다. 결과는 교사의 관찰 및 상담을 보완하는 참고자료로 활용합니다.",
     "uses": "자기이해, 상호 존중, 학급 관계 지원",
     "url": "https://www.classify.co.kr/",
-    "extra": "https://classifytest.shop/",
-    "extraLabel": "학생 검사",
     "activity": [
       "07"
     ],
@@ -590,11 +690,23 @@ const photoExt = /\.(?:jpe?g|png|webp|gif|avif|bmp)$/i;
 const filterList = [['all','전체'],['1','1학년'],['3','3학년'],['4','4학년'],['5','5학년'],['6','6학년'],['festival','융합 과학 축제']];
 let selectedFilter = 'all', currentTab = 'activities', detailId = null, lightbox = null;
 const tabBtns = [...document.querySelectorAll('[role=tab]')];
-function setTab(tab, focus = false, scroll = false) {
+// Keep independent document scroll positions for the two tabs.
+const tabScrollPositions = {activities: null, apps: null};
+function setTab(tab, focus = false) {
+  if (tab === currentTab) {
+    if (focus) $(`#tab-${tab}`).focus({preventScroll:true});
+    return;
+  }
+  tabScrollPositions[currentTab] = window.scrollY;
   currentTab = tab;
-  tabBtns.forEach(b => {const selected = b.id === `tab-${tab}`; b.classList.toggle('active',selected); b.setAttribute('aria-selected', String(selected)); b.tabIndex = selected ? 0 : -1; if(selected&&focus)b.focus();});
+  tabBtns.forEach(b => {const selected = b.id === `tab-${tab}`; b.classList.toggle('active',selected); b.setAttribute('aria-selected', String(selected)); b.tabIndex = selected ? 0 : -1;});
   ['activities','apps'].forEach(t=>{$(`#panel-${t}`).hidden = t!==tab;});
-  if (scroll) $('.tab-bar').scrollIntoView({block:'start',behavior:'smooth'});
+  // For a first visit, start just beneath the sticky tab navigation.
+  const nav = $('.tab-bar');
+  const tabStart = Math.max(0, $('#main').getBoundingClientRect().top + window.scrollY - nav.offsetHeight);
+  const destination = tabScrollPositions[tab] ?? tabStart;
+  window.scrollTo({top:destination,left:0,behavior:'instant'});
+  if (focus) $(`#tab-${tab}`).focus({preventScroll:true});
 }
 tabBtns.forEach((b,i)=> {b.addEventListener('click',()=>setTab(b.id.slice(4))); b.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-i;setTab(tabBtns[next].id.slice(4),true);}});});
 function filterTo(value) {selectedFilter=value;renderFilters();renderActivities();}
@@ -602,7 +714,7 @@ function renderFilters(){ $('#filters').innerHTML=filterList.map(([id,name])=>`<
 $('#filters').addEventListener('click',e=>{const button=e.target.closest('[data-filter]');if(button)filterTo(button.dataset.filter);});
 function appForTool(t){return apps.find(app=>app.name===t)||(t==='햄스터 로봇'?apps.find(app=>app.id==='entry'):null);}
 function tagsMarkup(a){return a.tools.map(t=>{const app=appForTool(t);return app?`<button class="tag linked-tag" type="button" data-tool="${esc(app.id)}" aria-label="${esc(t)} 교육 도구 소개 보기">${esc(t)} ↗</button>`:`<span class="tag">${esc(t)}</span>`;}).join('');}
-function goToTool(id){const d=$('#detail-dialog');if(d.open)d.close();setTab('apps',false);const el=$(`#app-${id}`);el?.scrollIntoView({behavior:'smooth',block:'center'});el?.querySelector('a')?.focus({preventScroll:true});}
+function goToTool(id){const d=$('#detail-dialog');if(d.open){d.close();updateBodyLock();}setTab('apps',false);const el=$(`#app-${id}`);el?.scrollIntoView({behavior:'smooth',block:'center'});el?.querySelector('a')?.focus({preventScroll:true});}
 function galleryMarkup(id,detail=false){return `<div class="gallery" data-gallery="${id}" ${detail?'data-detail-gallery="true"':''}><button type="button" class="gallery-main" disabled aria-label="활동 사진 확대"><span class="placeholder">${photoIcon}<span>활동 사진 추가 예정</span><small>ACTIVITY ${id} · GALLERY</small></span></button><span class="gallery-zoom" hidden>＋ 확대</span><div class="gallery-controls" hidden><button type="button" class="gallery-prev" aria-label="이전 사진">‹</button><span class="gallery-count" aria-live="polite"></span><button type="button" class="gallery-next" aria-label="다음 사진">›</button></div></div>${detail?'<div class="thumb-strip" hidden></div>':''}`;}
 function card(a){return `<article class="activity-card" id="activity-${a.id}">${galleryMarkup(a.id)}<div class="card-body"><div class="card-category"><span class="case-number">CASE ${a.id}</span><span class="grade-label">${esc(labelGrade(a))}</span>${esc(a.subject.split(' · ')[0])}</div><h3>${esc(a.title)}</h3><div class="card-meta"><span>${esc(a.date)}</span><span>${esc(a.target)}</span></div><p class="card-summary">${esc(a.summary)}</p><div class="tags">${tagsMarkup(a)}</div>${a.url||a.reference?`<div class="activity-links">${a.url?`<a class="activity-direct" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">스마트 올림픽 바로가기 ↗</a>`:''}${a.reference?`<a class="activity-direct" href="${esc(a.reference)}" target="_blank" rel="noopener noreferrer">관련 블로그 글 ↗</a>`:''}</div>`:''}<div class="card-foot"><span class="teacher">${esc(teacher(a))}</span><button class="detail-btn" type="button" data-open="${a.id}">활동 상세 보기 ${arrow}</button></div></div></article>`;}
 let observer = null;
